@@ -287,10 +287,18 @@ const SettingsObjectFieldEdit = lazy(() =>
   ),
 );
 
-const PageLayoutEdition = lazy(() =>
-  import('~/pages/settings/page-layout/PageLayoutEdition').then((module) => ({
-    default: module.PageLayoutEdition,
+const SettingsPageLayouts = lazy(() =>
+  import('~/pages/settings/page-layout/SettingsPageLayouts').then((module) => ({
+    default: module.SettingsPageLayouts,
   })),
+);
+
+const SettingsPageLayoutEdit = lazy(() =>
+  import('~/pages/settings/page-layout/SettingsPageLayoutEdit').then(
+    (module) => ({
+      default: module.SettingsPageLayoutEdit,
+    }),
+  ),
 );
 
 const SettingsSecurity = lazy(() =>
@@ -604,9 +612,14 @@ export const SettingsRoutes = ({
           />
         </>
       )}
+      <Route path={SettingsPath.PageLayout} element={<SettingsPageLayouts />} />
       <Route
-        path={SettingsPath.PageLayoutEdition}
-        element={<PageLayoutEdition />}
+        path={SettingsPath.PageLayoutNew}
+        element={<SettingsPageLayoutEdit />}
+      />
+      <Route
+        path={SettingsPath.PageLayoutEdit}
+        element={<SettingsPageLayoutEdit />}
       />
       <Route
         element={
