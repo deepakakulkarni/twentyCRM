@@ -7,6 +7,7 @@
  *                              |___/
  */
 
+export { CONTENT_TYPE_VALUES_HTTP_REQUEST } from './constants/contentTypeValuesHttpRequest';
 export { TRIGGER_STEP_ID } from './constants/TriggerStepId';
 export {
   objectRecordSchema,
@@ -46,9 +47,11 @@ export {
   workflowRunStatusSchema,
   workflowRunSchema,
 } from './schemas/workflow.schema';
+export type { BodyType } from './types/workflowHttpRequestStep';
 export type {
   WorkflowRunStepInfo,
   WorkflowRunStepInfos,
 } from './types/WorkflowRunStateStepInfos';
 export { StepStatus } from './types/WorkflowRunStateStepInfos';
 export { getWorkflowRunContext } from './utils/getWorkflowRunContext';
+export { parseDataFromBodyType } from './utils/parseDataFromBodyType';

@@ -12,6 +12,7 @@ import { RightDrawerFooter } from '@/ui/layout/right-drawer/components/RightDraw
 import { TabList } from '@/ui/layout/tab-list/components/TabList';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useRecoilComponentValue } from '@/ui/utilities/state/component-state/hooks/useRecoilComponentValue';
+import { useKeyValuePairs } from '@/workflow/workflow-steps/workflow-actions/http-request-action/hooks/useKeyValuePairs';
 import { isMethodWithBody } from '@/workflow/workflow-steps/workflow-actions/http-request-action/utils/isMethodWithBody';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { useTheme } from '@emotion/react';
@@ -20,6 +21,7 @@ import { useEffect } from 'react';
 import { IconPlayerPlay, IconSettings, useIcons } from 'twenty-ui/display';
 import {
   HTTP_METHODS,
+  type HttpRequestBody,
   JSON_RESPONSE_PLACEHOLDER,
 } from '../constants/HttpRequest';
 import { WORKFLOW_HTTP_REQUEST_TAB_LIST_COMPONENT_ID } from '../constants/WorkflowHttpRequestTabListComponentId';
@@ -112,10 +114,18 @@ export const WorkflowEditActionHttpRequest = ({
       onActionUpdate: actionOptions.onActionUpdate,
       readonly: actionOptions.readonly === true,
     });
-
+  const onBodyChange = (value: string | HttpRequestBody | undefined) => {
+    handleFieldChange('body', value);
+  };
+  const onHeadersChange = (value?: Record<string, string>) => {
+    handleFieldChange('headers', value);
+  };
   const { testHttpRequest, isTesting, httpRequestTestData } =
     useTestHttpRequest(action.id);
 
+  const { pairs, setPairs } = useKeyValuePairs(
+    formData.headers as Record<string, string>,
+  );
   const handleTestRequest = async () => {
     if (actionOptions.readonly === true) {
       return;
@@ -183,13 +193,22 @@ export const WorkflowEditActionHttpRequest = ({
               readonly={actionOptions.readonly}
               keyPlaceholder="Header name"
               valuePlaceholder="Header value"
+              uniqueNotEditableKey="content-type"
+              pairs={pairs}
+              setPairs={setPairs}
             />
 
             {isMethodWithBody(formData.method) && (
               <BodyInput
                 defaultValue={formData.body}
-                onChange={(value) => handleFieldChange('body', value)}
+                onChange={(value, isHeaders) =>
+                  isHeaders
+                    ? onHeadersChange(value as Record<string, string>)
+                    : onBodyChange(value)
+                }
                 readonly={actionOptions.readonly}
+                headers={formData.headers}
+                setHeadersPairs={setPairs}
               />
             )}
 

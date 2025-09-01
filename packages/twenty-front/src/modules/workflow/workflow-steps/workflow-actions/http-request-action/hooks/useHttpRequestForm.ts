@@ -50,24 +50,23 @@ export const useHttpRequestForm = ({
   ) => {
     let newFormData = { ...formData, [field]: value };
 
-    if (field === 'method' && !isMethodWithBody(value as string)) {
+    if (
+      (field === 'method' && !isMethodWithBody(value as string)) ||
+      (field === 'headers' &&
+        typeof value === 'object' &&
+        formData.headers?.['content-type'] !== value?.['content-type'])
+    ) {
       newFormData = { ...newFormData, body: undefined };
-    }
-
-    if (field === 'method' && isMethodWithBody(value as string)) {
-      newFormData = {
-        ...newFormData,
-        headers: {
-          ...newFormData.headers,
-          'content-type': 'application/json',
-        },
-      };
+      if (field === 'method') {
+        const headersCopy = { ...formData.headers };
+        delete headersCopy?.['content-type'];
+        newFormData = { ...newFormData, headers: headersCopy };
+      }
     }
 
     setFormData(newFormData);
     saveAction(newFormData);
   };
-
   return {
     formData,
     handleFieldChange,
